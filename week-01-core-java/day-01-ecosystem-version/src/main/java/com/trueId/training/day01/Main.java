@@ -1,4 +1,4 @@
-package com.trueid.training.day01;
+package com.trueId.training.day01;
 
 sealed interface PaymentStatus permits Pending, Completed, Failed {}
 
