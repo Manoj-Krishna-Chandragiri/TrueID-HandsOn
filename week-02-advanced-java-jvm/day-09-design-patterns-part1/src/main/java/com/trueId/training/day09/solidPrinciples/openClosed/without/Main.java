@@ -1,4 +1,3 @@
-
 package com.trueId.training.day09.solidPrinciples.openClosed.without;
 
 class BonusCalculator {

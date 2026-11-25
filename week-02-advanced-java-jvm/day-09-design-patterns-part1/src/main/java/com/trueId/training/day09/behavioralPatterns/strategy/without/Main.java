@@ -4,8 +4,12 @@ public class Main {
 
     public static void main(String[] args) {
 
-        System.out.println("behavioralPatterns - strategy - without");
+        PaymentService service = new PaymentService();
 
+        service.pay("UPI", 1000);
+
+        service.pay("CARD", 2500);
+
+        service.pay("NETBANKING", 5000);
     }
-
 }
