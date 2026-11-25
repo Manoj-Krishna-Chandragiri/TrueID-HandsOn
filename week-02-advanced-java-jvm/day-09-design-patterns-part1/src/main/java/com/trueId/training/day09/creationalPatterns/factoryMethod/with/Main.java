@@ -4,8 +4,7 @@ public class Main {
 
     public static void main(String[] args) {
 
-        NotificationCreator creator =
-                new EmailNotificationCreator();
+        NotificationCreator creator = new EmailNotificationCreator();
 
         creator.sendNotification();
 

@@ -4,8 +4,14 @@ public class Main {
 
     public static void main(String[] args) {
 
-        System.out.println("behavioralPatterns - templateMethod - with");
+        PayrollProcessor permanent = new PermanentPayroll();
 
+        permanent.processPayroll();
+
+        System.out.println();
+
+        PayrollProcessor contract = new ContractPayroll();
+
+        contract.processPayroll();
     }
-
 }

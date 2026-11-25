@@ -1,0 +1,70 @@
+$kind: http-request
+name: http://localhost:8080/api/v1/employees
+description: ""
+url: http://localhost:8080/api/v1/employees
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"fullName\": \"{{$randomFullName}}\",\r
+
+    \  \"email\": \"{{$randomEmail}}\",\r
+
+    \  \"department\": \"{{randomDepartment}}\",\r
+
+    \  \"salary\": {{randomSalary}}\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "// 1. Check that the server returned 201 Created\r
+
+      pm.test(\"Status code is 201\", function () {\r
+
+      \    pm.response.to.have.status(201);\r
+
+      });\r
+
+      \r
+
+      // 2. Parse response JSON and save the generated ID for later requests\r
+
+      const responseJson = pm.response.json();\r
+
+      \r
+
+      pm.test(\"Response has a valid ID\", function () {\r
+
+      \    pm.expect(responseJson.id).to.be.a(\"number\");\r
+
+      });\r
+
+      \r
+
+      // Saves at the collection/request scope even without an Environment selected\r
+
+      pm.collectionVariables.set(\"lastEmployeeId\", responseJson.id);"
+    language: text/javascript
+  - type: beforeRequest
+    code: "// Pick a realistic department from your list\r
+
+      const departments = [\"Engineering\", \"Platform\", \"Product\", \"Finance\", \"Operations\"];\r
+
+      const randomDept = departments[Math.floor(Math.random() * departments.length)];\r
+
+      \r
+
+      // Generate a realistic salary between 50,000 and 150,000 (rounded to nearest 1,000)\r
+
+      const randomSal = (Math.floor(Math.random() * 101) + 50) * 1000;\r
+
+      \r
+
+      // Save them so {{randomDepartment}} and {{randomSalary}} work in your Body!\r
+
+      pm.variables.set(\"randomDepartment\", randomDept);\r
+
+      pm.variables.set(\"randomSalary\", randomSal);"
+    language: text/javascript
+order: 1000

@@ -7,8 +7,7 @@ public class Document implements Prototype<Document> {
     private String footer;
     private String employeeName;
 
-    public Document(String company, String header,
-                    String footer, String employeeName) {
+    public Document(String company, String header, String footer, String employeeName) {
 
         this.company = company;
         this.header = header;

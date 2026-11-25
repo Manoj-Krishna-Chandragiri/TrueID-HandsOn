@@ -4,7 +4,7 @@ public class Main {
 
     public static void main(String[] args) {
 
-        UIFactory factory = new WindowsFactory();
+        UIFactory factory = new MacFactory();
 
         Button button = factory.createButton();
 
