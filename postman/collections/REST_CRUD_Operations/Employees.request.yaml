@@ -1,0 +1,48 @@
+$kind: http-request
+url: http://localhost:8080/api/employees
+method: GET
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"{{$randomFullName}}\",\r
+
+    \  \"email\": \"{{$randomEmail}}\",\r
+
+    \  \"department\": \"{{randomDept}}\",\r
+
+    \  \"salary\": {{randomSalary}}\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status is 201 Created\", function () {\r
+
+      \    pm.response.to.have.status(201);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response confirms SUCCESS\", function () {\r
+
+      \    pm.expect(pm.response.text()).to.include(\"SUCCESS\");\r
+
+      });"
+    language: text/javascript
+  - type: beforeRequest
+    code: "const departments = [\"Engineering\", \"Product\", \"QA\", \"DevOps\", \"HR\", \"Finance\"];\r
+
+      const randomDept = departments[Math.floor(Math.random() * departments.length)];\r
+
+      // Random salary between 35000.0 and 150000.0 with 2 decimal places\r
+
+      const randomSalary = Number((Math.random() * (150000 - 35000) + 35000).toFixed(2));\r
+
+      \r
+
+      pm.variables.set(\"randomDept\", randomDept);\r
+
+      pm.variables.set(\"randomSalary\", randomSalary);"
+    language: text/javascript
+order: 3000

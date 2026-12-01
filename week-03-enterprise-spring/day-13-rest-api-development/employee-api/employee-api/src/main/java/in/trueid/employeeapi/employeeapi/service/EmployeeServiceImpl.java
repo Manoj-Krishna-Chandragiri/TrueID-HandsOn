@@ -1,67 +1,69 @@
 package in.trueid.employeeapi.employeeapi.service;
 
+import in.trueid.employeeapi.employeeapi.dto.EmployeeRequestDTO;
+import in.trueid.employeeapi.employeeapi.dto.EmployeeResponseDTO;
 import in.trueid.employeeapi.employeeapi.entity.Employee;
 import in.trueid.employeeapi.employeeapi.exception.EmployeeNotFoundException;
+import in.trueid.employeeapi.employeeapi.mapper.EmployeeMapper;
 import in.trueid.employeeapi.employeeapi.repository.EmployeeRepository;
-import lombok.Data;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
-@Data
 @Service
-public class EmployeeServiceImpl implements EmployeeService{
+public class EmployeeServiceImpl implements EmployeeService {
+
     private final EmployeeRepository employeeRepository;
+    private final EmployeeMapper employeeMapper;
 
-    public EmployeeServiceImpl(EmployeeRepository employeeRepository){
-        this.employeeRepository=employeeRepository;
+    public EmployeeServiceImpl(EmployeeRepository employeeRepository, EmployeeMapper employeeMapper) {
+        this.employeeRepository = employeeRepository;
+        this.employeeMapper = employeeMapper;
     }
 
     @Override
-    public String create(Employee employee) {
-        employee.setEmpId(null);
-        employeeRepository.save(employee);
-        return "CREATED";
+    public EmployeeResponseDTO create(EmployeeRequestDTO requestDTO) {
+        Employee employee = employeeMapper.toEntity(requestDTO);
+        Employee saved = employeeRepository.save(employee);
+        return employeeMapper.toResponseDTO(saved);
     }
 
     @Override
-    public String update(Integer empId, Employee employee) {
+    public EmployeeResponseDTO update(Integer empId, EmployeeRequestDTO requestDTO) {
         Employee existing = employeeRepository.findById(empId)
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id: " + empId));
 
-        existing.setName(employee.getName());
-        existing.setEmail(employee.getEmail());
-        existing.setDepartment(employee.getDepartment());
-        existing.setSalary(employee.getSalary());
-
-        employeeRepository.save(existing);
-        return "UPDATED";
+        employeeMapper.updateEntityFromDto(requestDTO, existing);
+        Employee updated = employeeRepository.save(existing);
+        return employeeMapper.toResponseDTO(updated);
     }
 
     @Override
-    public Employee getById(Integer empId){
-        Optional<Employee> optionalEmployee= employeeRepository.findById(empId);
-        return optionalEmployee.orElseThrow(()->new EmployeeNotFoundException("Employee Not Found with id: "+empId));
+    public EmployeeResponseDTO getById(Integer empId) {
+        Employee employee = employeeRepository.findById(empId)
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id: " + empId));
+        return employeeMapper.toResponseDTO(employee);
     }
 
     @Override
-    public Page<Employee> getEmployees(int page, int size, String sortBy, String direction){
-        Sort sort=direction.equalsIgnoreCase("desc")? Sort.by(sortBy).descending():Sort.by(sortBy).ascending();
-        Pageable pageable= PageRequest.of(page, size, sort);
-        return employeeRepository.findAll(pageable);
+    public Page<EmployeeResponseDTO> getEmployees(int page, int size, String sortBy, String direction) {
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return employeeRepository.findAll(pageable)
+                .map(employeeMapper::toResponseDTO);
     }
 
     @Override
-    public String deleteById(Integer empId){
-        if (!employeeRepository.existsById(empId)){
-            throw new EmployeeNotFoundException("Employee not found with id: "+empId);
+    public String deleteById(Integer empId) {
+        if (!employeeRepository.existsById(empId)) {
+            throw new EmployeeNotFoundException("Employee not found with id: " + empId);
         }
         employeeRepository.deleteById(empId);
         return "DELETED";
     }
-
 }
