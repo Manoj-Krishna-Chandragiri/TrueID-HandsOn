@@ -26,13 +26,10 @@ public class Main {
 
         BonusCalculator calculator = new BonusCalculator();
 
-        System.out.println("Permanent Bonus: "
-                + calculator.calculate("PERMANENT"));
+        System.out.println("Permanent Bonus: " + calculator.calculate("PERMANENT"));
 
-        System.out.println("Contract Bonus: "
-                + calculator.calculate("CONTRACT"));
+        System.out.println("Contract Bonus: " + calculator.calculate("CONTRACT"));
 
-        System.out.println("Intern Bonus: "
-                + calculator.calculate("INTERN"));
+        System.out.println("Intern Bonus: " + calculator.calculate("INTERN"));
     }
 }

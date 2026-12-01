@@ -9,7 +9,7 @@ class LegacyPrinter {
 public class Main {
     public static void main(String[] args) {
         LegacyPrinter printer = new LegacyPrinter();
-        // Client expects print(String), kani LegacyPrinter lo printOldFormat(String) undi
+        // Client expects print(String), But LegacyPrinter lo printOldFormat(String) undi
         printer.printOldFormat("Hello Exam");
     }
 }

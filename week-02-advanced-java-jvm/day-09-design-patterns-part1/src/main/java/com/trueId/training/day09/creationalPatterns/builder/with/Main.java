@@ -8,12 +8,8 @@ public class Main {
                 101,
                 "John",
                 "IT",
-                75000
-        )
-                .email("john@example.com")
-                .phone("9876543210")
-                .address("Hyderabad")
-                .build();
+                75000)
+                .email("john@example.com").phone("9876543210").address("Hyderabad").build();
 
         employee.display();
     }

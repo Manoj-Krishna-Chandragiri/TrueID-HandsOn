@@ -1,12 +1,15 @@
 package com.trueId.training.day09.structuralPatterns.composite.without;
 
+import java.util.List;
+import java.util.ArrayList;
+
 class FileItem {
     int size;
     FileItem(int size) { this.size = size; }
 }
 
 class FolderItem {
-    java.util.List<FileItem> files = new java.util.ArrayList<>();
+    List<FileItem> files = new ArrayList<>();
     int totalSize() {
         int sum = 0;
         for (FileItem f : files) sum += f.size;
@@ -16,9 +19,9 @@ class FolderItem {
 
 public class Main {
     public static void main(String[] args) {
-        FileItem f = new FileItem(10);
+        FileItem file = new FileItem(10);
         FolderItem folder = new FolderItem();
-        folder.files.add(f);
-        System.out.println(f.size + ", " + folder.totalSize()); // different methods
+        folder.files.add(file);
+        System.out.println(file.size + ", " + folder.totalSize()); // different methods
     }
 }

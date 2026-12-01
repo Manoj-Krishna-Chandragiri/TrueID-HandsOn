@@ -9,7 +9,6 @@ public class Document {
 
     public Document(String company, String header,
                     String footer, String employeeName) {
-
         this.company = company;
         this.header = header;
         this.footer = footer;

@@ -1,27 +1,25 @@
-package com.trueId.training.day09.behavioralPatterns.templateMethod.without;
+package com.trueId.training.day09.behavioralPatterns.TemplateMethod.without;
 
-class PermanentPayroll {
-    public void processPayroll() {
-        System.out.println("Calculating permanent employee salary");
-        System.out.println("Calculating PF and tax deductions");
-        System.out.println("Generating payroll report");
+// Without Template Method: each workflow repeats the same overall steps.
+class PdfReport {
+    void generate() {
+        System.out.println("Open data source");
+        System.out.println("Build PDF report");
+        System.out.println("Close data source");
     }
 }
 
-class ContractPayroll {
-    public void processPayroll() {
-        System.out.println("Calculating contract employee salary");
-        System.out.println("Calculating contract deductions");
-        System.out.println("Generating payroll report");
+class CsvReport {
+    void generate() {
+        System.out.println("Open data source");
+        System.out.println("Build CSV report");
+        System.out.println("Close data source");
     }
 }
 
 public class Main {
     public static void main(String[] args) {
-        PermanentPayroll permanent = new PermanentPayroll();
-        permanent.processPayroll();
-        System.out.println();
-        ContractPayroll contract = new ContractPayroll();
-        contract.processPayroll();
+        new PdfReport().generate();
+        new CsvReport().generate();
     }
 }

@@ -1,4 +1,3 @@
-
 package com.trueId.training.day09.solidPrinciples.dependencyInversion.without;
 
 class EmailService {

@@ -11,13 +11,10 @@ public class Main {
         Employee contract = new ContractEmployee();
         Employee intern = new Intern();
 
-        System.out.println("Permanent Bonus: "
-                + calculator.calculate(permanent));
+        System.out.println("Permanent Bonus: " + calculator.calculate(permanent));
 
-        System.out.println("Contract Bonus: "
-                + calculator.calculate(contract));
+        System.out.println("Contract Bonus: " + calculator.calculate(contract));
 
-        System.out.println("Intern Bonus: "
-                + calculator.calculate(intern));
+        System.out.println("Intern Bonus: " + calculator.calculate(intern));
     }
 }

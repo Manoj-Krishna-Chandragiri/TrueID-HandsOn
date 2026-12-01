@@ -1,6 +1,6 @@
 package com.trueId.training.day09.creationalPatterns.prototype.with;
 
-public class Document implements Prototype<Document> {
+public class Document {
 
     private String company;
     private String header;
@@ -23,7 +23,7 @@ public class Document implements Prototype<Document> {
         this.employeeName = original.employeeName;
     }
 
-    @Override
+//    @Override
     public Document copy() {
 
         return new Document(this);
