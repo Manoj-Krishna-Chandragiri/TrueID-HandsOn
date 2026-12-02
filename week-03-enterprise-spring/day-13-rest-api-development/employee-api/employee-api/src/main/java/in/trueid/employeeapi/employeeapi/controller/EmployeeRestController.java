@@ -72,6 +72,21 @@ public class EmployeeRestController {
         return new ResponseEntity<>(employees, HttpStatus.OK);
     }
 
+    @GetMapping("/employees/high-earners")
+    public ResponseEntity<Page<EmployeeResponseDTO>> getHighEarners(
+            @RequestParam String department,
+            @RequestParam Double minSalary,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "salary") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction
+    ) {
+        Page<EmployeeResponseDTO> result = employeeService.findHighEarnersInDepartment(
+                department, minSalary, page, size, sortBy, direction
+        );
+        return new ResponseEntity<>(result, HttpStatus.OK);
+    }
+
     @DeleteMapping("/employee/{empId}")
     public ResponseEntity<String> deleteEmployee(@PathVariable Integer empId) {
         String status = employeeService.deleteById(empId);

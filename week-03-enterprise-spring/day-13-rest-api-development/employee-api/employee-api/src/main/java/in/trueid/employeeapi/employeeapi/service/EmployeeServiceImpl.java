@@ -2,9 +2,11 @@ package in.trueid.employeeapi.employeeapi.service;
 
 import in.trueid.employeeapi.employeeapi.dto.EmployeeRequestDTO;
 import in.trueid.employeeapi.employeeapi.dto.EmployeeResponseDTO;
+import in.trueid.employeeapi.employeeapi.entity.Department;
 import in.trueid.employeeapi.employeeapi.entity.Employee;
 import in.trueid.employeeapi.employeeapi.exception.EmployeeNotFoundException;
 import in.trueid.employeeapi.employeeapi.mapper.EmployeeMapper;
+import in.trueid.employeeapi.employeeapi.repository.DepartmentRepository;
 import in.trueid.employeeapi.employeeapi.repository.EmployeeRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -16,16 +18,29 @@ import org.springframework.stereotype.Service;
 public class EmployeeServiceImpl implements EmployeeService {
 
     private final EmployeeRepository employeeRepository;
+    private final DepartmentRepository departmentRepository;
     private final EmployeeMapper employeeMapper;
 
-    public EmployeeServiceImpl(EmployeeRepository employeeRepository, EmployeeMapper employeeMapper) {
+    public EmployeeServiceImpl(
+            EmployeeRepository employeeRepository,
+            DepartmentRepository departmentRepository,
+            EmployeeMapper employeeMapper
+    ) {
         this.employeeRepository = employeeRepository;
+        this.departmentRepository = departmentRepository;
         this.employeeMapper = employeeMapper;
+    }
+
+    private Department resolveDepartment(String departmentName) {
+        String trimmed = departmentName.trim();
+        return departmentRepository.findByNameIgnoreCase(trimmed)
+                .orElseGet(() -> departmentRepository.save(new Department(trimmed, null)));
     }
 
     @Override
     public EmployeeResponseDTO create(EmployeeRequestDTO requestDTO) {
-        Employee employee = employeeMapper.toEntity(requestDTO);
+        Department department = resolveDepartment(requestDTO.getDepartment());
+        Employee employee = employeeMapper.toEntity(requestDTO, department);
         Employee saved = employeeRepository.save(employee);
         return employeeMapper.toResponseDTO(saved);
     }
@@ -35,7 +50,8 @@ public class EmployeeServiceImpl implements EmployeeService {
         Employee existing = employeeRepository.findById(empId)
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id: " + empId));
 
-        employeeMapper.updateEntityFromDto(requestDTO, existing);
+        Department department = resolveDepartment(requestDTO.getDepartment());
+        employeeMapper.updateEntityFromDto(requestDTO, department, existing);
         Employee updated = employeeRepository.save(existing);
         return employeeMapper.toResponseDTO(updated);
     }
@@ -67,28 +83,54 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    public Page<EmployeeResponseDTO> searchEmployees(String department,
-                                                     String name, int page,
-                                                     int size, String sortBy,
-                                                     String direction){
-        Sort sort=direction.equalsIgnoreCase("desc")?Sort.by(sortBy).descending():Sort.by(sortBy).ascending();
-        Pageable pageable=PageRequest.of(page,size,sort);
-        boolean hasDept=department!=null && !department.isBlank();
-        boolean hasName=name!=null && !name.isBlank();
+    public Page<EmployeeResponseDTO> searchEmployees(
+            String department,
+            String name,
+            int page,
+            int size,
+            String sortBy,
+            String direction
+    ) {
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        boolean hasDept = department != null && !department.isBlank();
+        boolean hasName = name != null && !name.isBlank();
 
         Page<Employee> pageResult;
-        if (hasDept && hasName){
-            pageResult=employeeRepository.findByDepartmentIgnoreCaseAndNameContainingIgnoreCase(department.trim(),
-                    name.trim(),pageable);
-        } else if(hasDept){
-            pageResult=employeeRepository.findByDepartmentIgnoreCase(department, pageable);
-        }
-        else if(hasName){
-            pageResult=employeeRepository.findByNameContainingIgnoreCase(name, pageable);
-        }
-        else{
-            pageResult=employeeRepository.findAll(pageable);
+        if (hasDept && hasName) {
+            pageResult = employeeRepository.findByDepartment_NameIgnoreCaseAndNameContainingIgnoreCase(
+                    department.trim(), name.trim(), pageable
+            );
+        } else if (hasDept) {
+            pageResult = employeeRepository.findByDepartment_NameIgnoreCase(department.trim(), pageable);
+        } else if (hasName) {
+            pageResult = employeeRepository.findByNameContainingIgnoreCase(name.trim(), pageable);
+        } else {
+            pageResult = employeeRepository.findAll(pageable);
         }
         return pageResult.map(employeeMapper::toResponseDTO);
+    }
+
+    @Override
+    public Page<EmployeeResponseDTO> findHighEarnersInDepartment(
+            String department,
+            Double minSalary,
+            int page,
+            int size,
+            String sortBy,
+            String direction
+    ) {
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<Employee> result = employeeRepository.findByDepartmentAndMinSalary(
+                department.trim(), minSalary, pageable
+        );
+        return result.map(employeeMapper::toResponseDTO);
     }
 }
