@@ -54,8 +54,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                 : Sort.by(sortBy).ascending();
 
         Pageable pageable = PageRequest.of(page, size, sort);
-        return employeeRepository.findAll(pageable)
-                .map(employeeMapper::toResponseDTO);
+        return employeeRepository.findAll(pageable).map(employeeMapper::toResponseDTO);
     }
 
     @Override
@@ -65,5 +64,31 @@ public class EmployeeServiceImpl implements EmployeeService {
         }
         employeeRepository.deleteById(empId);
         return "DELETED";
+    }
+
+    @Override
+    public Page<EmployeeResponseDTO> searchEmployees(String department,
+                                                     String name, int page,
+                                                     int size, String sortBy,
+                                                     String direction){
+        Sort sort=direction.equalsIgnoreCase("desc")?Sort.by(sortBy).descending():Sort.by(sortBy).ascending();
+        Pageable pageable=PageRequest.of(page,size,sort);
+        boolean hasDept=department!=null && !department.isBlank();
+        boolean hasName=name!=null && !name.isBlank();
+
+        Page<Employee> pageResult;
+        if (hasDept && hasName){
+            pageResult=employeeRepository.findByDepartmentIgnoreCaseAndNameContainingIgnoreCase(department.trim(),
+                    name.trim(),pageable);
+        } else if(hasDept){
+            pageResult=employeeRepository.findByDepartmentIgnoreCase(department, pageable);
+        }
+        else if(hasName){
+            pageResult=employeeRepository.findByNameContainingIgnoreCase(name, pageable);
+        }
+        else{
+            pageResult=employeeRepository.findAll(pageable);
+        }
+        return pageResult.map(employeeMapper::toResponseDTO);
     }
 }
