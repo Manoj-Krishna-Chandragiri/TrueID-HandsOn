@@ -13,8 +13,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true)
 public class EmployeeServiceImpl implements EmployeeService {
 
     private final EmployeeRepository employeeRepository;
@@ -38,6 +40,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    @Transactional
     public EmployeeResponseDTO create(EmployeeRequestDTO requestDTO) {
         Department department = resolveDepartment(requestDTO.getDepartment());
         Employee employee = employeeMapper.toEntity(requestDTO, department);
@@ -46,14 +49,16 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    @Transactional
     public EmployeeResponseDTO update(Integer empId, EmployeeRequestDTO requestDTO) {
         Employee existing = employeeRepository.findById(empId)
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id: " + empId));
 
         Department department = resolveDepartment(requestDTO.getDepartment());
         employeeMapper.updateEntityFromDto(requestDTO, department, existing);
-        Employee updated = employeeRepository.save(existing);
-        return employeeMapper.toResponseDTO(updated);
+//        Employee updated = employeeRepository.save(existing);
+//        return employeeMapper.toResponseDTO(updated);
+        return employeeMapper.toResponseDTO(existing);
     }
 
     @Override
@@ -74,6 +79,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    @Transactional
     public String deleteById(Integer empId) {
         if (!employeeRepository.existsById(empId)) {
             throw new EmployeeNotFoundException("Employee not found with id: " + empId);
@@ -128,7 +134,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                 : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        Page<Employee> result = employeeRepository.findByDepartmentAndMinSalary(
+        Page<Employee> result = employeeRepository.findHighEarnersWithDepartment(
                 department.trim(), minSalary, pageable
         );
         return result.map(employeeMapper::toResponseDTO);
