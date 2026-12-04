@@ -1,0 +1,100 @@
+package in.trueid.employeeapi.employeeapi.service;
+
+import in.trueid.employeeapi.employeeapi.dto.LeaveApplyRequestDTO;
+import in.trueid.employeeapi.employeeapi.dto.LeaveResponseDTO;
+import in.trueid.employeeapi.employeeapi.entity.Employee;
+import in.trueid.employeeapi.employeeapi.entity.LeaveRequest;
+import in.trueid.employeeapi.employeeapi.entity.LeaveStatus;
+import in.trueid.employeeapi.employeeapi.exception.EmployeeNotFoundException;
+import in.trueid.employeeapi.employeeapi.repository.EmployeeRepository;
+import in.trueid.employeeapi.employeeapi.repository.LeaveRequestRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@Transactional(readOnly = true)
+public class LeaveServiceImpl implements LeaveService {
+
+    private final LeaveRequestRepository leaveRequestRepository;
+    private final EmployeeRepository employeeRepository;
+
+    public LeaveServiceImpl(
+            LeaveRequestRepository leaveRequestRepository,
+            EmployeeRepository employeeRepository
+    ) {
+        this.leaveRequestRepository = leaveRequestRepository;
+        this.employeeRepository = employeeRepository;
+    }
+
+    @Override
+    @Transactional
+    public LeaveResponseDTO applyLeave(Integer empId, LeaveApplyRequestDTO requestDTO) {
+        if (requestDTO.endDate().isBefore(requestDTO.startDate())) {
+            throw new IllegalArgumentException("End date cannot be before start date");
+        }
+        Employee employee = employeeRepository.findById(empId)
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id: " + empId));
+
+        LeaveRequest request = new LeaveRequest(
+                employee,
+                requestDTO.startDate(),
+                requestDTO.endDate(),
+                requestDTO.reason().trim(),
+                LeaveStatus.PENDING
+        );
+        return toResponseDTO(leaveRequestRepository.save(request));
+    }
+
+    @Override
+    @Transactional
+    public LeaveResponseDTO approveLeave(Integer leaveId) {
+        LeaveRequest request = leaveRequestRepository.findById(leaveId)
+                .orElseThrow(() -> new EmployeeNotFoundException("Leave request not found with id: " + leaveId));
+        request.setStatus(LeaveStatus.APPROVED);
+        return toResponseDTO(request);
+    }
+
+    @Override
+    @Transactional
+    public LeaveResponseDTO rejectLeave(Integer leaveId) {
+        LeaveRequest request = leaveRequestRepository.findById(leaveId)
+                .orElseThrow(() -> new EmployeeNotFoundException("Leave request not found with id: " + leaveId));
+        request.setStatus(LeaveStatus.REJECTED);
+        return toResponseDTO(request);
+    }
+
+    @Override
+    public List<LeaveResponseDTO> getLeavesByEmployee(Integer empId) {
+        if (!employeeRepository.existsById(empId)) {
+            throw new EmployeeNotFoundException("Employee not found with id: " + empId);
+        }
+        return leaveRequestRepository.findByEmployee_EmpIdOrderByStartDateDesc(empId)
+                .stream()
+                .map(this::toResponseDTO)
+                .toList();
+    }
+
+    @Override
+    public List<LeaveResponseDTO> getLeavesByStatus(String status) {
+        String normalized = status.trim().toUpperCase();
+        return leaveRequestRepository.findByStatusOrderByStartDateAsc(LeaveStatus.valueOf(normalized))
+                .stream()
+                .map(this::toResponseDTO)
+                .toList();
+    }
+
+    private LeaveResponseDTO toResponseDTO(LeaveRequest leave) {
+        Employee emp = leave.getEmployee();
+        return new LeaveResponseDTO(
+                leave.getLeaveId(),
+                emp.getEmpId(),
+                emp.getName(),
+                leave.getStartDate(),
+                leave.getEndDate(),
+                leave.getReason(),
+                leave.getStatus().toString()
+        );
+    }
+}
