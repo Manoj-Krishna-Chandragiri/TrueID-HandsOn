@@ -1,0 +1,64 @@
+$kind: http-request
+description: ""
+url: http://localhost:8080/api/payroll/4?year=2026&month=12
+method: GET
+headers:
+  Content-Type: application/json
+queryParams:
+  year: "2026"
+  month: "12"
+body:
+  type: json
+  content: "// {\r
+
+    //   \"attendanceDate\": \"2026-12-03\",\r
+
+    //   \"status\": \"PRESENT\"\r
+
+    // }\r
+
+    // {\r
+
+    //   \"name\": \"\",\r
+
+    //   \"email\": \"not-an-email\",\r
+
+    //   \"department\": \"\",\r
+
+    //   \"salary\": -500\r
+
+    // }\r
+
+    // {\r
+
+    //   \"startDate\": \"2026-12-10\",\r
+
+    //   \"endDate\": \"2026-12-12\",\r
+
+    //   \"reason\": \"Family function\"\r
+
+    // }\r
+
+    // {\r
+
+    //   \"startDate\": \"2026-12-22\",\r
+
+    //   \"endDate\": \"2026-12-26\",\r
+
+    //   \"reason\": \"Casting Vote\"\r
+
+    // }\r
+
+    {\r
+
+    \  \"attendanceDate\": \"2026-12-07\",\r
+
+    \  \"status\": \"PRESENT\"\r
+
+    }"
+auth:
+  type: basic
+  credentials:
+    username: admin
+    password: admin123
+order: 5000

@@ -21,9 +21,9 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class PayrollServiceImpl implements PayrollService{
 
-    private EmployeeRepository employeeRepository;
-    private LeaveRequestRepository leaveRequestRepository;
-    private AttendanceRepository attendanceRepository;
+    private final EmployeeRepository employeeRepository;
+    private final LeaveRequestRepository leaveRequestRepository;
+    private final AttendanceRepository attendanceRepository;
 
     public PayrollServiceImpl(
         EmployeeRepository employeeRepository,
