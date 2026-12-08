@@ -1,5 +1,6 @@
 package in.trueid.employeeapi.employeeapi.service;
 
+import in.trueid.employeeapi.employeeapi.audit.Auditable;
 import in.trueid.employeeapi.employeeapi.dto.EmployeeRequestDTO;
 import in.trueid.employeeapi.employeeapi.dto.EmployeeResponseDTO;
 import in.trueid.employeeapi.employeeapi.entity.Department;
@@ -8,6 +9,8 @@ import in.trueid.employeeapi.employeeapi.exception.EmployeeNotFoundException;
 import in.trueid.employeeapi.employeeapi.mapper.EmployeeMapper;
 import in.trueid.employeeapi.employeeapi.repository.DepartmentRepository;
 import in.trueid.employeeapi.employeeapi.repository.EmployeeRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -39,8 +42,10 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .orElseGet(() -> departmentRepository.save(new Department(trimmed, null)));
     }
 
+    @CacheEvict(value = "employees", allEntries = true)
     @Override
     @Transactional
+    @Auditable(action = "CREATE_EMPLOYEE", entity = "Employee")
     public EmployeeResponseDTO create(EmployeeRequestDTO requestDTO) {
         Department department = resolveDepartment(requestDTO.getDepartment());
         Employee employee = employeeMapper.toEntity(requestDTO, department);
@@ -48,19 +53,20 @@ public class EmployeeServiceImpl implements EmployeeService {
         return employeeMapper.toResponseDTO(saved);
     }
 
+    @CacheEvict(value = "employees", key = "#empId")
     @Override
     @Transactional
+    @Auditable(action = "UPDATE_EMPLOYEE", entity = "Employee")
     public EmployeeResponseDTO update(Integer empId, EmployeeRequestDTO requestDTO) {
         Employee existing = employeeRepository.findById(empId)
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id: " + empId));
 
         Department department = resolveDepartment(requestDTO.getDepartment());
         employeeMapper.updateEntityFromDto(requestDTO, department, existing);
-//        Employee updated = employeeRepository.save(existing);
-//        return employeeMapper.toResponseDTO(updated);
         return employeeMapper.toResponseDTO(existing);
     }
 
+    @Cacheable(value = "employees", key = "#empId")
     @Override
     public EmployeeResponseDTO getById(Integer empId) {
         Employee employee = employeeRepository.findById(empId)
@@ -78,8 +84,10 @@ public class EmployeeServiceImpl implements EmployeeService {
         return employeeRepository.findAll(pageable).map(employeeMapper::toResponseDTO);
     }
 
+    @CacheEvict(value = "employees", key = "#empId")
     @Override
     @Transactional
+    @Auditable(action = "DELETE_EMPLOYEE", entity = "Employee")
     public String deleteById(Integer empId) {
         if (!employeeRepository.existsById(empId)) {
             throw new EmployeeNotFoundException("Employee not found with id: " + empId);

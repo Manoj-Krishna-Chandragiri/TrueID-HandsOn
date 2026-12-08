@@ -1,5 +1,6 @@
 package in.trueid.employeeapi.employeeapi.service;
 
+import in.trueid.employeeapi.employeeapi.audit.Auditable;
 import in.trueid.employeeapi.employeeapi.dto.AttendanceRequestDTO;
 import in.trueid.employeeapi.employeeapi.dto.AttendanceResponseDTO;
 import in.trueid.employeeapi.employeeapi.entity.Attendance;
@@ -26,6 +27,7 @@ public class AttendanceServiceImpl implements AttendanceService{
 
     @Override
     @Transactional
+    @Auditable(action = "MARK_ATTENDANCE", entity = "Attendance")
     public AttendanceResponseDTO markAttendance(Integer empId, AttendanceRequestDTO requestDTO) {
         Employee employee = employeeRepository.findById(empId).orElseThrow(() -> new EmployeeNotFoundException("Employee Not Found with Id: " + empId));
         String normalizedStatus = requestDTO.status().trim().toUpperCase();

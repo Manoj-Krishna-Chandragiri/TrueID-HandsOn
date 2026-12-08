@@ -1,5 +1,6 @@
 package in.trueid.employeeapi.employeeapi.service;
 
+import in.trueid.employeeapi.employeeapi.audit.Auditable;
 import in.trueid.employeeapi.employeeapi.dto.LeaveApplyRequestDTO;
 import in.trueid.employeeapi.employeeapi.dto.LeaveResponseDTO;
 import in.trueid.employeeapi.employeeapi.entity.Employee;
@@ -30,6 +31,7 @@ public class LeaveServiceImpl implements LeaveService {
 
     @Override
     @Transactional
+    @Auditable(action = "APPLY_LEAVE", entity = "LeaveRequest")
     public LeaveResponseDTO applyLeave(Integer empId, LeaveApplyRequestDTO requestDTO) {
         if (requestDTO.endDate().isBefore(requestDTO.startDate())) {
             throw new IllegalArgumentException("End date cannot be before start date");
@@ -49,6 +51,7 @@ public class LeaveServiceImpl implements LeaveService {
 
     @Override
     @Transactional
+    @Auditable(action = "APPROVE_LEAVE", entity = "LeaveRequest")
     public LeaveResponseDTO approveLeave(Integer leaveId) {
         LeaveRequest request = leaveRequestRepository.findById(leaveId)
                 .orElseThrow(() -> new EmployeeNotFoundException("Leave request not found with id: " + leaveId));
@@ -58,6 +61,7 @@ public class LeaveServiceImpl implements LeaveService {
 
     @Override
     @Transactional
+    @Auditable(action = "REJECT_LEAVE", entity = "LeaveRequest")
     public LeaveResponseDTO rejectLeave(Integer leaveId) {
         LeaveRequest request = leaveRequestRepository.findById(leaveId)
                 .orElseThrow(() -> new EmployeeNotFoundException("Leave request not found with id: " + leaveId));
