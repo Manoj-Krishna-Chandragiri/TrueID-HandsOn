@@ -7,10 +7,12 @@ import in.trueid.employeeapi.employeeapi.entity.Department;
 import in.trueid.employeeapi.employeeapi.entity.Employee;
 import in.trueid.employeeapi.employeeapi.exception.EmployeeNotFoundException;
 import in.trueid.employeeapi.employeeapi.mapper.EmployeeMapper;
+import in.trueid.employeeapi.employeeapi.notification.EmployeeCreatedEvent;
 import in.trueid.employeeapi.employeeapi.repository.DepartmentRepository;
 import in.trueid.employeeapi.employeeapi.repository.EmployeeRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -25,15 +27,18 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final EmployeeRepository employeeRepository;
     private final DepartmentRepository departmentRepository;
     private final EmployeeMapper employeeMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
     public EmployeeServiceImpl(
             EmployeeRepository employeeRepository,
             DepartmentRepository departmentRepository,
-            EmployeeMapper employeeMapper
+            EmployeeMapper employeeMapper,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.employeeRepository = employeeRepository;
         this.departmentRepository = departmentRepository;
         this.employeeMapper = employeeMapper;
+        this.eventPublisher=eventPublisher;
     }
 
     private Department resolveDepartment(String departmentName) {
@@ -50,6 +55,12 @@ public class EmployeeServiceImpl implements EmployeeService {
         Department department = resolveDepartment(requestDTO.getDepartment());
         Employee employee = employeeMapper.toEntity(requestDTO, department);
         Employee saved = employeeRepository.save(employee);
+        eventPublisher.publishEvent(new EmployeeCreatedEvent(
+                saved.getEmpId(),
+                saved.getName(),
+                saved.getEmail(),
+                department.getName()
+        ));
         return employeeMapper.toResponseDTO(saved);
     }
 

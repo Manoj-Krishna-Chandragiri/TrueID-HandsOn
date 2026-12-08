@@ -7,8 +7,10 @@ import in.trueid.employeeapi.employeeapi.entity.Employee;
 import in.trueid.employeeapi.employeeapi.entity.LeaveRequest;
 import in.trueid.employeeapi.employeeapi.entity.LeaveStatus;
 import in.trueid.employeeapi.employeeapi.exception.EmployeeNotFoundException;
+import in.trueid.employeeapi.employeeapi.notification.LeaveStatusChangedEvent;
 import in.trueid.employeeapi.employeeapi.repository.EmployeeRepository;
 import in.trueid.employeeapi.employeeapi.repository.LeaveRequestRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,13 +22,16 @@ public class LeaveServiceImpl implements LeaveService {
 
     private final LeaveRequestRepository leaveRequestRepository;
     private final EmployeeRepository employeeRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public LeaveServiceImpl(
             LeaveRequestRepository leaveRequestRepository,
-            EmployeeRepository employeeRepository
+            EmployeeRepository employeeRepository,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.leaveRequestRepository = leaveRequestRepository;
         this.employeeRepository = employeeRepository;
+        this.eventPublisher=eventPublisher;
     }
 
     @Override
@@ -56,6 +61,17 @@ public class LeaveServiceImpl implements LeaveService {
         LeaveRequest request = leaveRequestRepository.findById(leaveId)
                 .orElseThrow(() -> new EmployeeNotFoundException("Leave request not found with id: " + leaveId));
         request.setStatus(LeaveStatus.APPROVED);
+        Employee emp = request.getEmployee();
+        eventPublisher.publishEvent(new LeaveStatusChangedEvent(
+                request.getLeaveId(),
+                emp.getEmpId(),
+                emp.getName(),
+                emp.getEmail(),
+                request.getStartDate(),
+                request.getEndDate(),
+                request.getStatus()
+        ));
+
         return toResponseDTO(request);
     }
 
@@ -66,6 +82,16 @@ public class LeaveServiceImpl implements LeaveService {
         LeaveRequest request = leaveRequestRepository.findById(leaveId)
                 .orElseThrow(() -> new EmployeeNotFoundException("Leave request not found with id: " + leaveId));
         request.setStatus(LeaveStatus.REJECTED);
+        Employee emp = request.getEmployee();
+        eventPublisher.publishEvent(new LeaveStatusChangedEvent(
+                request.getLeaveId(),
+                emp.getEmpId(),
+                emp.getName(),
+                emp.getEmail(),
+                request.getStartDate(),
+                request.getEndDate(),
+                request.getStatus()
+        ));
         return toResponseDTO(request);
     }
 
