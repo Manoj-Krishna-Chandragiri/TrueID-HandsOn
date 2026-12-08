@@ -13,17 +13,25 @@ public class OpenApiConfig {
 
     @Bean
     public OpenAPI employeeManagementOpenAPI() {
-        final String schemeName = "basicAuth";
+        final String bearerScheme = "bearerAuth";
+        final String basicScheme = "basicAuth";
 
         return new OpenAPI()
                 .info(new Info()
                         .title("Employee Management REST API")
                         .version("1.0")
                         .description("REST API for Employee, Attendance, Leave, and Payroll Management with RBAC"))
-                .addSecurityItem(new SecurityRequirement().addList(schemeName))
+                .addSecurityItem(new SecurityRequirement()
+                        .addList(bearerScheme)
+                        .addList(basicScheme))
                 .components(new Components()
-                        .addSecuritySchemes(schemeName, new SecurityScheme()
-                                .name(schemeName)
+                        .addSecuritySchemes(bearerScheme, new SecurityScheme()
+                                .name(bearerScheme)
+                                .type(SecurityScheme.Type.HTTP)
+                                .scheme("bearer")
+                                .bearerFormat("JWT"))
+                        .addSecuritySchemes(basicScheme, new SecurityScheme()
+                                .name(basicScheme)
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("basic")));
     }
