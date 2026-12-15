@@ -10,6 +10,8 @@ import in.trueid.employeeapi.employeeapi.exception.EmployeeNotFoundException;
 import in.trueid.employeeapi.employeeapi.notification.LeaveStatusChangedEvent;
 import in.trueid.employeeapi.employeeapi.repository.EmployeeRepository;
 import in.trueid.employeeapi.employeeapi.repository.LeaveRequestRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +36,7 @@ public class LeaveServiceImpl implements LeaveService {
         this.eventPublisher=eventPublisher;
     }
 
+    @CacheEvict(value = "leaves", allEntries=true)
     @Override
     @Transactional
     @Auditable(action = "APPLY_LEAVE", entity = "LeaveRequest")
@@ -54,6 +57,7 @@ public class LeaveServiceImpl implements LeaveService {
         return toResponseDTO(leaveRequestRepository.save(request));
     }
 
+    @CacheEvict(value = "leaves", allEntries = true)
     @Override
     @Transactional
     @Auditable(action = "APPROVE_LEAVE", entity = "LeaveRequest")
@@ -75,6 +79,7 @@ public class LeaveServiceImpl implements LeaveService {
         return toResponseDTO(request);
     }
 
+    @CacheEvict(value = "leaves", allEntries = true)
     @Override
     @Transactional
     @Auditable(action = "REJECT_LEAVE", entity = "LeaveRequest")
@@ -95,6 +100,7 @@ public class LeaveServiceImpl implements LeaveService {
         return toResponseDTO(request);
     }
 
+    @Cacheable(value = "leaves", key = "'emp:' + #empId")
     @Override
     public List<LeaveResponseDTO> getLeavesByEmployee(Integer empId) {
         if (!employeeRepository.existsById(empId)) {
@@ -106,6 +112,7 @@ public class LeaveServiceImpl implements LeaveService {
                 .toList();
     }
 
+    @Cacheable(value = "leaves", key = "'status:' + #status.trim().toUpperCase()")
     @Override
     public List<LeaveResponseDTO> getLeavesByStatus(String status) {
         String normalized = status.trim().toUpperCase();

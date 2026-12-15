@@ -8,6 +8,8 @@ import in.trueid.employeeapi.employeeapi.entity.Employee;
 import in.trueid.employeeapi.employeeapi.exception.EmployeeNotFoundException;
 import in.trueid.employeeapi.employeeapi.repository.AttendanceRepository;
 import in.trueid.employeeapi.employeeapi.repository.EmployeeRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,8 +18,8 @@ import java.util.List;
 @Service
 @Transactional(readOnly = true)
 public class AttendanceServiceImpl implements AttendanceService{
-    private EmployeeRepository employeeRepository;
-    private AttendanceRepository attendanceRepository;
+    private final EmployeeRepository employeeRepository;
+    private final AttendanceRepository attendanceRepository;
 
     public AttendanceServiceImpl(AttendanceRepository attendanceRepository,
                                  EmployeeRepository employeeRepository){
@@ -25,6 +27,7 @@ public class AttendanceServiceImpl implements AttendanceService{
         this.employeeRepository=employeeRepository;
     }
 
+    @CacheEvict(value = "attendance", key = "#empId")
     @Override
     @Transactional
     @Auditable(action = "MARK_ATTENDANCE", entity = "Attendance")
@@ -36,6 +39,7 @@ public class AttendanceServiceImpl implements AttendanceService{
         return toResponseDTO(saved);
     }
 
+    @Cacheable(value = "attendance", key = "#empId")
     @Override
     public List<AttendanceResponseDTO> getAttendanceByEmployee(Integer empId) {
         if (!employeeRepository.existsById(empId)) {

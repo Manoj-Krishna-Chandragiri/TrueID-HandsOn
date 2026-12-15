@@ -26,7 +26,6 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers("/error", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
@@ -35,8 +34,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/leaves/**").hasAnyRole("ADMIN", "HR", "EMPLOYEE")
                         .requestMatchers(HttpMethod.GET, "/api/employees/**", "/api/departments/**", "/api/attendance/**")
                         .hasAnyRole("ADMIN", "HR", "EMPLOYEE")
-                        .requestMatchers("/api/employees/**", "/api/departments/**", "/api/attendance/**")
-                        .hasAnyRole("ADMIN", "HR")
+                        .requestMatchers("/api/employees/**", "/api/departments/**", "/api/attendance/**").hasAnyRole("ADMIN", "HR")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

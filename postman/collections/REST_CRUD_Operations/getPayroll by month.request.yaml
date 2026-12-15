@@ -57,8 +57,14 @@ body:
 
     }"
 auth:
-  type: basic
+  type: jwt
   credentials:
-    username: admin
-    password: admin123
+    algorithm: HS256
+    isSecretBase64Encoded: false
+    payload: "{}"
+    addTokenTo: header
+    headerPrefix: Bearer
+    queryParamKey: token
+    header: "{}"
+    secret: "{{json_web_token_08on}}"
 order: 5000
