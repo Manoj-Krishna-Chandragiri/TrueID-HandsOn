@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:8081/api/employees
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"Malika\",\r
+
+    \  \"email\": \"malika@trueid.in\",\r
+
+    \  \"department\": \"Finance\",\r
+
+    \  \"salary\": 500000.0\r
+
+    }"
+order: 1000

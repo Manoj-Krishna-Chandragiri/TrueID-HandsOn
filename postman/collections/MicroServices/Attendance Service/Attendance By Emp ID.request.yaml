@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost:8082/api/attendance/employee/3
+method: GET
+body:
+  type: json
+  content: ""
+order: 4000

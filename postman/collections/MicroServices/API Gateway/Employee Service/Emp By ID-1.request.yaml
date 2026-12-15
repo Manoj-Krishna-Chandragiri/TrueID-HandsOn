@@ -1,0 +1,5 @@
+$kind: http-request
+name: Emp By ID
+url: http://localhost:8080/api/employees/4
+method: DELETE
+order: 4000

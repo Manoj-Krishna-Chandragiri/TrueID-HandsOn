@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:8083/api/notifications
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"employeeId\": 2,\r
+
+    \  \"recipient\": \"sriramprasad.v@trueid.in\",\r
+
+    \  \"subject\": \"Attendance Recorded\",\r
+
+    \  \"message\": \"Your attendance for 2026-12-13 has been marked PRESENT.\",\r
+
+    \  \"channel\": \"email\"\r
+
+    }"
+order: 1000

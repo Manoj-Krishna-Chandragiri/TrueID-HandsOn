@@ -1,0 +1,5 @@
+$kind: http-request
+name: Notification By ID
+url: http://localhost:8080/api/notifications/3
+method: DELETE
+order: 5000

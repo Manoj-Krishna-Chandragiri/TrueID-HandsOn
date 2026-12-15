@@ -1,0 +1,16 @@
+$kind: http-request
+name: Mark Attendance
+url: http://localhost:8080/api/attendance
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"employeeId\": 1,\r
+
+    \  \"attendanceDate\": \"2026-12-13\",\r
+
+    \  \"checkInTime\": \"09:15:00\"\r
+
+    }"
+order: 1404

@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:8083/api/notifications/99
+method: GET
+body:
+  type: json
+  content: "{\r
+
+    \  \"employeeId\": 1,\r
+
+    \  \"recipient\": \"\",\r
+
+    \  \"subject\": \"Test\",\r
+
+    \  \"message\": \"Hello\"\r
+
+    }"
+order: 2000

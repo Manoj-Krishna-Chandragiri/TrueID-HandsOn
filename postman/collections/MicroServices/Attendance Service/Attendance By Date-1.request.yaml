@@ -1,0 +1,7 @@
+$kind: http-request
+name: Attendance By Date
+url: http://localhost:8082/api/attendance?date=2026-12-13
+method: GET
+queryParams:
+  date: 2026-12-13
+order: 5000
