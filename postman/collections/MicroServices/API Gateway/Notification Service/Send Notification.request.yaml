@@ -7,7 +7,7 @@ body:
 
     \  \"employeeId\": 1,\r
 
-    \  \"recipient\": \"manojkrishna.ch@trueid.in\",\r
+    \"recipient\": null,\r
 
     \  \"subject\": \"Attendance Recorded\",\r
 
