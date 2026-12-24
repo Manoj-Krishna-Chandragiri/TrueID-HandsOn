@@ -44,39 +44,43 @@ public class EmployeeClient {
 
         } catch (HttpClientErrorException.NotFound ex) {
             log.warn("Employee not found: employeeId={}", employeeId);
-
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Invalid employeeId: employee not found with id " + employeeId
             );
 
         } catch (HttpClientErrorException ex) {
-            log.error("Employee service returned HTTP {} for employeeId={}",
-                    ex.getStatusCode(), employeeId);
-
+            log.error(
+                    "Employee service returned HTTP {} for employeeId={}",
+                    ex.getStatusCode(),
+                    employeeId,
+                    ex
+            );
             throw new ResponseStatusException(
                     ex.getStatusCode(),
                     "Failed to fetch employee from EMPLOYEE-SERVICE"
             );
 
         } catch (RestClientException ex) {
-            log.error("Failed to communicate with EMPLOYEE-SERVICE for employeeId={}",
-                    employeeId, ex);
-
-            throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "Employee service is currently unavailable"
+            log.error(
+                    "Failed to communicate with EMPLOYEE-SERVICE for employeeId={}",
+                    employeeId,
+                    ex
             );
+            throw ex; // Let @Retry and @CircuitBreaker see the real transport failure
         }
     }
 
     private EmployeeSummary getEmployeeByIdFallback(Long employeeId, Throwable ex) {
-        if (ex instanceof ResponseStatusException rse) {
+        if (ex instanceof ResponseStatusException rse && rse.getStatusCode().is4xxClientError()) {
             throw rse;
         }
 
-        log.warn("Fallback triggered for EMPLOYEE-SERVICE getEmployeeById employeeId={}: {}",
-                employeeId, ex.getMessage());
+        log.warn(
+                "Fallback triggered for EMPLOYEE-SERVICE getEmployeeById employeeId={}: {}",
+                employeeId,
+                ex.getMessage()
+        );
 
         throw new ResponseStatusException(
                 HttpStatus.SERVICE_UNAVAILABLE,

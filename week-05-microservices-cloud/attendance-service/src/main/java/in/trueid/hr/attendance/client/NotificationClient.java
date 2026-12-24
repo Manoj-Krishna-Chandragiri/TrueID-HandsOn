@@ -1,11 +1,12 @@
 package in.trueid.hr.attendance.client;
 
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientException;
 
 @Component
 @RequiredArgsConstructor
@@ -14,6 +15,8 @@ public class NotificationClient {
 
     private final RestClient restClient;
 
+    @CircuitBreaker(name = "notificationService", fallbackMethod = "notificationFallback")
+    @Retry(name = "notificationService")
     public void sendAttendanceNotification(
             Long employeeId,
             String subject,
@@ -45,28 +48,32 @@ public class NotificationClient {
                 resolvedChannel
         );
 
-        try {
-            restClient.post()
-                    .uri("http://NOTIFICATION-SERVICE/api/notifications")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(payload)
-                    .retrieve()
-                    .toBodilessEntity();
+        restClient.post()
+                .uri("http://NOTIFICATION-SERVICE/api/notifications")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(payload)
+                .retrieve()
+                .toBodilessEntity();
 
-            log.info(
-                    "Sent {} attendance notification to NOTIFICATION-SERVICE for employeeId={}",
-                    resolvedChannel,
-                    employeeId
-            );
-        } catch (RestClientException ex) {
-            log.warn(
-                    "Could not deliver {} attendance notification to NOTIFICATION-SERVICE for employeeId={}: {}",
-                    resolvedChannel,
-                    employeeId,
-                    ex.getMessage(),
-                    ex
-            );
-        }
+        log.info(
+                "Sent {} attendance notification to NOTIFICATION-SERVICE for employeeId={}",
+                resolvedChannel,
+                employeeId
+        );
+    }
+
+    private void notificationFallback(
+            Long employeeId,
+            String subject,
+            String message,
+            Throwable ex
+    ) {
+        log.warn(
+                "Fallback triggered for attendance notification to NOTIFICATION-SERVICE for employeeId={}, subject='{}': {}",
+                employeeId,
+                subject,
+                ex.getMessage()
+        );
     }
 
     public record NotificationRequest(
