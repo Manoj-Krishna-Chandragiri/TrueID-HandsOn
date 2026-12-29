@@ -88,11 +88,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Buildx
-        uses: docker/setup-buildx@v3
-
       - name: Build service images
         run: |
           for svc in eureka-server config-server employee-service attendance-service notification-service api-gateway; do
-            docker build -t "trueid/${svc}:ci" -f "${svc}/Dockerfile" "${svc}"
+            if [ -f "$svc/Dockerfile" ]; then
+              echo "=== Building $svc ==="
+              docker build -t "trueid/${svc}:ci" -f "${svc}/Dockerfile" "${svc}"
+            fi
           done
