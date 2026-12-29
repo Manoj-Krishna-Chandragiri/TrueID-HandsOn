@@ -65,9 +65,30 @@ jobs:
             echo "::error::Failed services:$failed_services"
 
             for svc in $failed_services; do
-              echo "=== Surefire reports for $svc ==="
+              echo "=========================================="
+              echo "=== Surefire errors for $svc ==="
+              echo "=========================================="
 
-              head -n 80 "$svc"/target/surefire-reports/*.txt 2>/dev/null || true
+              report_dir="$svc/target/surefire-reports"
+
+              if [ -d "$report_dir" ]; then
+                grep -nE "FAILURE!|ERROR!|Caused by:|Exception:" \
+                  "$report_dir"/*.txt 2>/dev/null | head -n 40 || true
+
+                echo ""
+                echo "=== Last 100 lines of Surefire reports for $svc ==="
+
+                for report in "$report_dir"/*.txt; do
+                  if [ -f "$report" ]; then
+                    echo "--- $report ---"
+                    tail -n 100 "$report"
+                  fi
+                done
+              else
+                echo "No Surefire reports found for $svc"
+              fi
+
+              echo ""
             done
 
             exit 1
