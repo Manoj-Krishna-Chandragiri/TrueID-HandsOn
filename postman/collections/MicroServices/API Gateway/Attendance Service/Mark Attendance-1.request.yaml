@@ -6,11 +6,13 @@ body:
   type: json
   content: "{\r
 
-    \  \"employeeId\": 1,\r
+    \  \"employeeId\": 3,\r
 
-    \  \"attendanceDate\": \"2026-12-13\",\r
+    \  \"attendanceDate\": \"2025-01-04\",\r
 
-    \  \"checkInTime\": \"09:15:00\"\r
+    \  \"checkInTime\": \"09:30:00\",\r
+
+    \  \"status\": \"PRESENT\"\r
 
     }"
 order: 1404

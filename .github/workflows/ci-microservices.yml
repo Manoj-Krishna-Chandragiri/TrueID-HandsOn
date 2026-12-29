@@ -39,7 +39,11 @@ jobs:
         run: |
           for svc in eureka-server config-server employee-service attendance-service notification-service api-gateway; do
             if [ -f "$svc/pom.xml" ]; then
-              mvn -B -f "$svc/pom.xml" test -Dspring.profiles.active=test
+              echo "=== Testing $svc ==="
+              mvn -B -f "$svc/pom.xml" test \
+                -Dspring.profiles.active=test \
+                -Dspring.cloud.config.server.git.uri=file:///tmp/config-repo \
+                -Dspring.cloud.config.server.native.search-locations=file:///tmp/config-repo
             fi
           done
 
