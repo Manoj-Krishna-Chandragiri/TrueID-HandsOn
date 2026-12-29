@@ -5,10 +5,13 @@ on:
     branches: [ main ]
     paths:
       - 'week-05-microservices-cloud/**'
+      - '.github/workflows/ci-microservices.yml'
   pull_request:
     branches: [ main ]
     paths:
       - 'week-05-microservices-cloud/**'
+      - '.github/workflows/ci-microservices.yml'
+  workflow_dispatch:
 
 env:
   JAVA_VERSION: '21'
