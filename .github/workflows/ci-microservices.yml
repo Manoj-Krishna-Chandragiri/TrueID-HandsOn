@@ -1,0 +1,63 @@
+name: TrueIDHandsOn Week-05 Microservices CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'week-05-microservices-cloud/**'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'week-05-microservices-cloud/**'
+
+env:
+  JAVA_VERSION: '21'
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: week-05-microservices-cloud
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      - name: Validate compose config
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+
+      - name: Run service unit tests
+        run: |
+          for svc in eureka-server config-server employee-service attendance-service notification-service api-gateway; do
+            if [ -f "$svc/pom.xml" ]; then
+              mvn -B -f "$svc/pom.xml" test
+            fi
+          done
+
+  build-images:
+    needs: validate-and-test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: week-05-microservices-cloud
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build service images
+        run: |
+          for svc in eureka-server config-server employee-service attendance-service notification-service api-gateway; do
+            docker build -t "trueid/${svc}:ci" -f "${svc}/Dockerfile" "${svc}"
+          done

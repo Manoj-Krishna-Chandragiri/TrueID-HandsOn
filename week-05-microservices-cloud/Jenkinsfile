@@ -1,0 +1,51 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        timeout(time: 30, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        SERVICES = 'eureka-server config-server employee-service attendance-service notification-service api-gateway'
+    }
+
+    stages {
+        stage('Validate Config') {
+            steps {
+                sh '''
+                    set -euo pipefail
+                    test -f .env.example
+                    test -f nginx.conf
+                    if [ ! -f .env ]; then cp .env.example .env; fi
+                    docker compose config --quiet
+                '''
+            }
+        }
+
+        stage('Build & Test') {
+            steps {
+                sh '''
+                    set -euo pipefail
+                    for svc in ${SERVICES}; do
+                        if [ -f "${svc}/pom.xml" ]; then
+                            mvn -B -f "${svc}/pom.xml" clean test
+                        fi
+                    done
+                '''
+            }
+        }
+
+        stage('Build Images') {
+            steps {
+                sh '''
+                    set -euo pipefail
+                    for svc in ${SERVICES}; do
+                        docker build -t "trueid/${svc}:1.0" -t "trueid/${svc}:${BUILD_NUMBER}" -f "${svc}/Dockerfile" "${svc}"
+                    done
+                '''
+            }
+        }
+    }
+}
