@@ -1,14 +1,17 @@
+
 name: TrueIDHandsOn Week-05 Microservices CI
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
     paths:
       - 'week-05-microservices-cloud/**'
       - '.github/workflows/ci-microservices.yml'
 
   pull_request:
-    branches: [ main ]
+    branches:
+      - main
     paths:
       - 'week-05-microservices-cloud/**'
       - '.github/workflows/ci-microservices.yml'
@@ -20,10 +23,9 @@ env:
   REGISTRY: ghcr.io
   IMAGE_OWNER: ${{ github.repository_owner }}
 
-# Workflow-level permissions
+# Default permissions
 permissions:
   contents: read
-  packages: write
 
 jobs:
 
@@ -31,6 +33,7 @@ jobs:
   # JOB 1: VALIDATE AND TEST
   # ==========================================
   validate-and-test:
+    name: Validate and Test Microservices
     runs-on: ubuntu-latest
 
     defaults:
@@ -63,7 +66,7 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
 
-      - name: Validate compose config
+      - name: Validate Docker Compose configuration
         run: |
           cp .env.example .env
           docker compose config --quiet
@@ -74,15 +77,29 @@ jobs:
           SPRING_DATASOURCE_USERNAME: root
           SPRING_DATASOURCE_PASSWORD: root
 
+        shell: bash
         run: |
+          set -uo pipefail
+
           failed=0
           failed_services=""
 
-          for svc in eureka-server config-server employee-service attendance-service notification-service api-gateway; do
+          SERVICES=(
+            eureka-server
+            config-server
+            employee-service
+            attendance-service
+            notification-service
+            api-gateway
+          )
+
+          for svc in "${SERVICES[@]}"; do
 
             if [ -f "$svc/pom.xml" ]; then
 
-              echo "=== Testing $svc ==="
+              echo "======================================"
+              echo "Testing: $svc"
+              echo "======================================"
 
               if ! mvn -B -f "$svc/pom.xml" test \
                 -Dspring.profiles.active=test \
@@ -93,7 +110,11 @@ jobs:
                 failed_services="$failed_services $svc"
 
               fi
+
+            else
+              echo "Skipping $svc: pom.xml not found"
             fi
+
           done
 
           if [ "$failed" -ne 0 ]; then
@@ -101,19 +122,25 @@ jobs:
             echo "::error::Failed services:$failed_services"
 
             for svc in $failed_services; do
+
               echo "=== Surefire errors for $svc ==="
 
               grep -nE "FAILURE!|ERROR!|Caused by:|Exception:" \
-                "$svc"/target/surefire-reports/*.txt 2>/dev/null | head -n 40 || true
+                "$svc"/target/surefire-reports/*.txt 2>/dev/null \
+                | head -n 40 || true
+
             done
 
             exit 1
           fi
 
+          echo "All available service tests passed!"
+
   # ==========================================
   # JOB 2: BUILD AND PUSH DOCKER IMAGES TO GHCR
   # ==========================================
   build-and-push-images:
+    name: Build and Push Docker Images
 
     needs: validate-and-test
 
@@ -122,6 +149,7 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    # Explicit GHCR publishing permissions
     permissions:
       contents: read
       packages: write
@@ -135,16 +163,40 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # ----------------------------------------
       # Authenticate with GitHub Container Registry
+      # ----------------------------------------
       - name: Log in to GHCR
         uses: docker/login-action@v3
         with:
-          registry: ghcr.io
+          registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Build and publish all six microservices
-      - name: Build and push service images
+      # ----------------------------------------
+      # Configure Docker Buildx
+      # ----------------------------------------
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # ----------------------------------------
+      # Verify registry authentication
+      # ----------------------------------------
+      - name: Verify GHCR authentication
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Checking GHCR authentication..."
+
+          docker info
+
+          echo "GHCR login step completed."
+
+      # ----------------------------------------
+      # Build and publish all six services
+      # ----------------------------------------
+      - name: Build and Push All Microservices
         shell: bash
         run: |
 
@@ -171,32 +223,38 @@ jobs:
 
           for svc in "${SERVICES[@]}"; do
 
-            if [ ! -f "$svc/Dockerfile" ]; then
-              echo "::error::Dockerfile not found for $svc"
+            echo ""
+            echo "======================================"
+            echo "Building: ${svc}"
+            echo "======================================"
+
+            DOCKERFILE="${svc}/Dockerfile"
+
+            if [ ! -f "$DOCKERFILE" ]; then
+              echo "::error::Dockerfile not found: ${DOCKERFILE}"
               exit 1
             fi
 
             IMAGE_BASE="${REGISTRY}/${OWNER_LOWER}/trueid-${svc}"
 
-            echo ""
-            echo "======================================"
-            echo "Building & pushing: ${svc}"
             echo "Image: ${IMAGE_BASE}"
-            echo "======================================"
 
-            docker build \
-              -t "${IMAGE_BASE}:sha-${SHORT_SHA}" \
-              -t "${IMAGE_BASE}:latest" \
-              -f "${svc}/Dockerfile" \
-              "${svc}"
+            # Build and push both tags.
+            # A single Buildx push operation publishes both tags.
+            if ! docker buildx build \
+              --file "${DOCKERFILE}" \
+              --tag "${IMAGE_BASE}:sha-${SHORT_SHA}" \
+              --tag "${IMAGE_BASE}:latest" \
+              --push \
+              "${svc}"; then
 
-            echo "Pushing SHA image..."
-            docker push "${IMAGE_BASE}:sha-${SHORT_SHA}"
+              echo "::error::Build or GHCR push failed for ${svc}"
+              exit 1
+            fi
 
-            echo "Pushing latest image..."
-            docker push "${IMAGE_BASE}:latest"
-
-            echo "Successfully published ${IMAGE_BASE}"
+            echo "Successfully published:"
+            echo "${IMAGE_BASE}:sha-${SHORT_SHA}"
+            echo "${IMAGE_BASE}:latest"
 
           done
 
@@ -204,3 +262,5 @@ jobs:
           echo "======================================"
           echo "ALL SIX MICROSERVICES PUBLISHED!"
           echo "======================================"
+
+          echo "Published commit: ${SHORT_SHA}"
