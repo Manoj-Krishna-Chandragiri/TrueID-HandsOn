@@ -15,6 +15,8 @@ on:
 
 env:
   JAVA_VERSION: '21'
+  REGISTRY: ghcr.io
+  IMAGE_NAMESPACE: ${{ github.repository_owner }}/trueidhandsOn
 
 jobs:
   validate-and-test:
@@ -81,9 +83,13 @@ jobs:
             exit 1
           fi
 
-  build-images:
+  build-and-push-images:
     needs: validate-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     defaults:
       run:
         working-directory: week-05-microservices-cloud
@@ -91,11 +97,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build service images
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login "${{ env.REGISTRY }}" -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and push service images
         run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          OWNER_LOWER=$(echo "${{ env.IMAGE_NAMESPACE }}" | tr '[:upper:]' '[:lower:]')
           for svc in eureka-server config-server employee-service attendance-service notification-service api-gateway; do
             if [ -f "$svc/Dockerfile" ]; then
-              echo "=== Building $svc ==="
-              docker build -t "trueid/${svc}:ci" -f "${svc}/Dockerfile" "${svc}"
+              IMAGE_BASE="${{ env.REGISTRY }}/${OWNER_LOWER}-${svc}"
+              echo "=== Building & pushing $svc ==="
+              docker build \
+                -t "trueid/${svc}:ci" \
+                -t "${IMAGE_BASE}:sha-${SHORT_SHA}" \
+                -t "${IMAGE_BASE}:latest" \
+                -f "${svc}/Dockerfile" \
+                "${svc}"
+              docker push "${IMAGE_BASE}:sha-${SHORT_SHA}"
+              docker push "${IMAGE_BASE}:latest"
             fi
           done
