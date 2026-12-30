@@ -51,7 +51,7 @@ services:
     restart: unless-stopped
 
   eureka-server:
-    image: ${IMAGE_PREFIX:-trueid}/eureka-server:${IMAGE_TAG:-1.0}
+    image: ${IMAGE_PREFIX:-trueid}/trueid-eureka-server:${IMAGE_TAG:-1.0}
     container_name: trueid-eureka
     ports:
       - "8761:8761"
@@ -69,7 +69,7 @@ services:
     restart: unless-stopped
 
   config-server:
-    image: ${IMAGE_PREFIX:-trueid}/config-server:${IMAGE_TAG:-1.0}
+    image: ${IMAGE_PREFIX:-trueid}/trueid-config-server:${IMAGE_TAG:-1.0}
     container_name: trueid-config
     ports:
       - "8888:8888"
@@ -99,7 +99,7 @@ services:
     restart: unless-stopped
 
   employee-service:
-    image: ${IMAGE_PREFIX:-trueid}/employee-service:${IMAGE_TAG:-1.0}
+    image: ${IMAGE_PREFIX:-trueid}/trueid-employee-service:${IMAGE_TAG:-1.0}
     container_name: trueid-employee
     ports:
       - "8081:8081"
@@ -119,7 +119,7 @@ services:
     restart: unless-stopped
 
   attendance-service:
-    image: ${IMAGE_PREFIX:-trueid}/attendance-service:${IMAGE_TAG:-1.0}
+    image: ${IMAGE_PREFIX:-trueid}/trueid-attendance-service:${IMAGE_TAG:-1.0}
     container_name: trueid-attendance
     ports:
       - "8082:8082"
@@ -142,7 +142,7 @@ services:
     restart: unless-stopped
 
   notification-service:
-    image: ${IMAGE_PREFIX:-trueid}/notification-service:${IMAGE_TAG:-1.0}
+    image: ${IMAGE_PREFIX:-trueid}/trueid-notification-service:${IMAGE_TAG:-1.0}
     container_name: trueid-notification
     ports:
       - "8083:8083"
@@ -165,7 +165,7 @@ services:
     restart: unless-stopped
 
   api-gateway:
-    image: ${IMAGE_PREFIX:-trueid}/api-gateway:${IMAGE_TAG:-1.0}
+    image: ${IMAGE_PREFIX:-trueid}/trueid-api-gateway:${IMAGE_TAG:-1.0}
     container_name: trueid-gateway
     ports:
       - "8080:8080"
