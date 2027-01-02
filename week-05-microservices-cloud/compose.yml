@@ -77,6 +77,13 @@ services:
       SPRING_PROFILES_ACTIVE: native
       SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS: file:///config-repo
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"service-url":{"defaultZone":"http://eureka-server:8761/eureka/"}}}}' # FIX: force Docker Eureka URL over config-repo defaults
+    healthcheck: # FIX: added healthcheck so dependents can wait for Spring Boot readiness
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8888/actuator/health || exit 1"] # FIX: poll Config Server actuator health
+      interval: 15s # FIX: healthcheck poll interval
+      timeout: 5s # FIX: healthcheck command timeout
+      retries: 10 # FIX: retries before marking unhealthy
+      start_period: 25s # FIX: grace window for JVM startup
     volumes:
       - ./config-repo:/config-repo:ro
     depends_on:
@@ -107,6 +114,7 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"service-url":{"defaultZone":"http://eureka-server:8761/eureka/"}}}}' # FIX: force Docker Eureka URL over config-repo defaults
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/employee_service_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
@@ -114,7 +122,7 @@ services:
       mysql:
         condition: service_healthy
       config-server:
-        condition: service_started
+        condition: service_healthy # FIX: wait until config-server is healthy, not just started
     stop_grace_period: 30s
     restart: unless-stopped
 
@@ -127,6 +135,7 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"service-url":{"defaultZone":"http://eureka-server:8761/eureka/"}}}}' # FIX: force Docker Eureka URL over config-repo defaults
       SPRING_KAFKA_BOOTSTRAP_SERVERS: broker:19092
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/attendance_service_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: root
@@ -137,7 +146,7 @@ services:
       kafka:
         condition: service_healthy
       config-server:
-        condition: service_started
+        condition: service_healthy # FIX: wait until config-server is healthy, not just started
     stop_grace_period: 30s
     restart: unless-stopped
 
@@ -150,6 +159,7 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"service-url":{"defaultZone":"http://eureka-server:8761/eureka/"}}}}' # FIX: force Docker Eureka URL over config-repo defaults
       SPRING_KAFKA_BOOTSTRAP_SERVERS: broker:19092
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/notification_service_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: root
@@ -160,7 +170,7 @@ services:
       kafka:
         condition: service_healthy
       config-server:
-        condition: service_started
+        condition: service_healthy # FIX: wait until config-server is healthy, not just started
     stop_grace_period: 30s
     restart: unless-stopped
 
@@ -173,11 +183,12 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888/
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"service-url":{"defaultZone":"http://eureka-server:8761/eureka/"}}}}' # FIX: force Docker Eureka URL over config-repo defaults
     depends_on:
       eureka-server:
         condition: service_healthy
       config-server:
-        condition: service_started
+        condition: service_healthy # FIX: wait until config-server is healthy, not just started
     stop_grace_period: 30s
     restart: unless-stopped
 
