@@ -164,6 +164,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/notification_service_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      APP_AI_DLQ_TRIAGE_ENABLED: ${APP_AI_DLQ_TRIAGE_ENABLED:-false}
     depends_on:
       mysql:
         condition: service_healthy
